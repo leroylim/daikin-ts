@@ -1,5 +1,6 @@
 import * as crypto from 'crypto';
 import { DaikinBRP069 } from './brp069.js';
+import { HttpClient } from '../http.js';
 
 export interface BRP072COptions {
   key: string;
@@ -11,12 +12,13 @@ export class DaikinBRP072C extends DaikinBRP069 {
   private uuid: string;
 
   constructor(deviceId: string, options: BRP072COptions) {
-    super(deviceId);
+    super(deviceId, false);
     this.key = options.key;
     this.uuid = options.uuid || this.generateUuid();
 
     this.baseUrl = `https://${this.deviceIp}`;
     this.headers = { 'X-Daikin-uuid': this.uuid };
+    this.httpClient = new HttpClient(this.baseUrl, 30000, {}, false);
   }
 
   private generateUuid(): string {

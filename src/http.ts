@@ -1,5 +1,8 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import type { AxiosError } from 'axios';
+import https from 'https';
+import tls from 'tls';
+import crypto from 'crypto';
 import { DaikinConnectionException } from './exceptions.js';
 
 export interface RetryConfig {
@@ -25,13 +28,41 @@ export class HttpClient {
   private client: AxiosInstance;
   private retryConfig: RetryConfig;
 
-  constructor(baseURL: string, timeout = 30000, retryConfig?: Partial<RetryConfig>) {
+  constructor(baseURL: string, timeout = 30000, retryConfig?: Partial<RetryConfig>, httpsRejectUnauthorized = true) {
     this.retryConfig = { ...DEFAULT_RETRY_CONFIG, ...retryConfig };
-    this.client = axios.create({
+    
+    const isHttps = baseURL.startsWith('https://');
+    const config: AxiosRequestConfig = {
       baseURL,
       timeout,
       validateStatus: () => true,
-    });
+    };
+
+    if (isHttps) {
+      const httpsAgentOptions: https.AgentOptions = {
+        rejectUnauthorized: httpsRejectUnauthorized,
+      };
+      
+      if (!httpsRejectUnauthorized) {
+        // Enable legacy server connect and set cipher level
+        // This is needed for older Daikin BRP072C devices
+        try {
+          (httpsAgentOptions as Record<string, unknown>).secureOptions = 
+            crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT;
+        } catch {
+          // Ignore if constants not available
+        }
+        try {
+          (httpsAgentOptions as Record<string, unknown>).ciphers = 'DEFAULT@SECLEVEL=0';
+        } catch {
+          // Ignore if cipher setting not available
+        }
+      }
+      
+      config.httpsAgent = new https.Agent(httpsAgentOptions);
+    }
+
+    this.client = axios.create(config);
   }
 
   setHeader(key: string, value: string): void {
@@ -99,6 +130,7 @@ export function createHttpClient(
   baseURL: string,
   timeout?: number,
   retryConfig?: Partial<RetryConfig>,
+  httpsRejectUnauthorized = true,
 ): HttpClient {
-  return new HttpClient(baseURL, timeout, retryConfig);
+  return new HttpClient(baseURL, timeout, retryConfig, httpsRejectUnauthorized);
 }

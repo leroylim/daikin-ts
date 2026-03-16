@@ -105,8 +105,8 @@ export class DaikinBRP069 extends Appliance {
 
   static MAX_CONCURRENT_REQUESTS = 1;
 
-  constructor(deviceId: string) {
-    super(deviceId);
+  constructor(deviceId: string, httpsRejectUnauthorized = true) {
+    super(deviceId, httpsRejectUnauthorized);
   }
 
   parseResponse(responseBody: string): Record<string, string> {

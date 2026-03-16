@@ -95,10 +95,10 @@ export class Appliance {
 
   public values: ApplianceValues = new ApplianceValues();
 
-  constructor(deviceId: string) {
+  constructor(deviceId: string, httpsRejectUnauthorized = true) {
     this.deviceIp = deviceId;
     this.baseUrl = `http://${this.deviceIp}`;
-    this.httpClient = new HttpClient(this.baseUrl);
+    this.httpClient = new HttpClient(this.baseUrl, 30000, {}, httpsRejectUnauthorized);
     this._requestSemaphore = { count: 0, waiters: [] };
   }
 
