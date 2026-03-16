@@ -1,10 +1,18 @@
 export function parseResponse(responseBody: string): Record<string, string> {
+  if (!responseBody || responseBody.trim() === '') {
+    return {};
+  }
+  
   const response: Record<string, string> = {};
-  const regex = /(\w+)=([^=]*)(?:,|$)/g;
-  let match;
-
-  while ((match = regex.exec(responseBody)) !== null) {
-    response[match[1]] = match[2];
+  
+  const pairs = responseBody.split(',');
+  for (const pair of pairs) {
+    const eqIndex = pair.indexOf('=');
+    if (eqIndex > 0) {
+      const key = pair.substring(0, eqIndex);
+      const value = pair.substring(eqIndex + 1);
+      response[key] = value;
+    }
   }
 
   if (!response.hasOwnProperty('ret')) {

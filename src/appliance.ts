@@ -198,7 +198,8 @@ export class Appliance {
 
       return {};
     } catch (error) {
-      if (error instanceof Error && error.message.includes('404')) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes('404') || errorMessage.includes('Request failed with status code 404')) {
         return {};
       }
       throw error;

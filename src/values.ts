@@ -9,6 +9,10 @@ export class ApplianceValues implements Map<string, string> {
     return 'ApplianceValues';
   }
 
+  get size(): number {
+    return this._data.size;
+  }
+
   clear(): void {
     this._data.clear();
     this._lastUpdateByResource.clear();
@@ -42,10 +46,6 @@ export class ApplianceValues implements Map<string, string> {
   set(key: string, value: string): this {
     this._data.set(key, value);
     return this;
-  }
-
-  get size(): number {
-    return this._data.size;
   }
 
   keys(): IterableIterator<string> {
@@ -111,5 +111,10 @@ export class ApplianceValues implements Map<string, string> {
       obj[key] = value;
     }
     return obj;
+  }
+
+  getWithDefault(key: string, defaultValue: string): string {
+    const val = this.get(key);
+    return val !== undefined ? val : defaultValue;
   }
 }
