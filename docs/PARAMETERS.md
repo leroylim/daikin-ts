@@ -19,6 +19,105 @@ This document provides a comprehensive reference of all parameters returned by D
 
 ---
 
+## Value Translation System
+
+Daikin devices use numeric/coded values internally, while humans prefer readable values. The library provides translation between these formats:
+
+### Daikin to Human (Reading)
+
+When you read values from the device, Daikin codes are translated to human-readable values:
+
+```typescript
+// Device returns: mode='3'
+// Library translates to: 'cool'
+console.log(device.values.get('mode')); // 'cool' (human-readable)
+```
+
+### Human to Daikin (Writing)
+
+When you set values, human values are translated to Daikin codes:
+
+```typescript
+// You provide: mode='cool'
+// Library translates to: '3'
+await device.set({ mode: 'cool' });
+```
+
+### How It Works
+
+Each device class defines a `TRANSLATIONS` map that maps between Daikin codes and human values:
+
+```typescript
+// Example from DaikinBRP069
+static TRANSLATIONS: TranslationMap = {
+  mode: {
+    '2': 'dry',
+    '3': 'cool',
+    '4': 'hot',
+    '6': 'fan',
+    '0': 'auto',
+    '10': 'off',
+  },
+  f_rate: {
+    'A': 'auto',
+    'B': 'silence',
+    '3': '1',
+    '4': '2',
+    '5': '3',
+    '6': '4',
+    '7': '5',
+  },
+  f_dir: {
+    '0': 'off',
+    '1': 'vertical',
+    '2': 'horizontal',
+    '3': '3d',
+  },
+};
+```
+
+### Important: Use Human Values
+
+When setting values, always use human-readable values:
+
+```typescript
+// ✅ Correct - use human values
+await device.set({ mode: 'cool', f_rate: 'auto', f_dir: 'vertical' });
+
+// ❌ Wrong - don't use Daikin codes
+await device.set({ mode: '3', f_rate: 'A', f_dir: '1' });
+```
+
+### Device-Specific Translations
+
+Different device types may have different translations:
+
+| Device Type | mode='cool' → | f_rate='auto' → |
+|-------------|----------------|-----------------|
+| BRP069/BRP072C | `3` | `A` |
+| BRP084 | `0200` | `0A00` |
+| SkyFi | `8` | different scale |
+
+### Translation Methods
+
+```typescript
+import { DaikinBRP069 } from './devices/brp069.js';
+
+// Daikin to Human
+DaikinBRP069.daikinToHuman('mode', '3');  // 'cool'
+DaikinBRP069.daikinToHuman('f_rate', 'A'); // 'auto'
+
+// Human to Daikin
+DaikinBRP069.humanToDaikin('mode', 'cool');  // '3'
+DaikinBRP069.humanToDaikin('f_rate', 'auto'); // 'A'
+
+// Get all human values
+DaikinBRP069.daikinValues('mode');   // ['auto', 'cool', 'dry', 'fan', 'heat', 'off']
+DaikinBRP069.daikinValues('f_rate'); // ['1', '2', '3', '4', '5', 'auto', 'silence']
+```
+
+---
+
 ## Control Parameters
 
 These are the main parameters you can set using `device.set()`:
