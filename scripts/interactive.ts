@@ -1,65 +1,48 @@
-import { DaikinFactory } from './src/factory.js';
+#!/usr/bin/env tsx
+
+import { getDeviceFromArgs, prompt, promptInput } from './cli.js';
 
 process.env.NODE_OPTIONS = '--openssl-legacy-provider';
 
-const IP = '[IP_REMOVED]';
-const KEY = '[KEY_REMOVED]';
-
-const ORIGINAL_STATE = {
+const DEFAULT_STATE = {
   mode: 'cool',
   stemp: '22.0',
   f_rate: 'auto',
   f_dir: 'horizontal',
 };
 
-let device: Awaited<ReturnType<typeof DaikinFactory>> | null = null;
-
-async function getDevice() {
-  if (!device) {
-    device = await DaikinFactory(IP, { key: KEY });
-  }
-  return device;
-}
+let device: ReturnType<typeof getDeviceFromArgs> | null = null;
 
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function printStatus(): Promise<void> {
+async function getDevice() {
+  if (!device) {
+    device = await getDeviceFromArgs();
+  }
+  return device;
+}
+
+async function printStatus() {
   const d = await getDevice();
   await d.updateStatus();
   console.log('\n--- Current Status ---');
   console.log(`Power: ${d.values.get('pow')}`);
-  console.log(`Mode: ${d.values.get('mode')} (${d.values.get('mode') === '3' ? 'cool' : d.values.get('mode') === '4' ? 'heat' : d.values.get('mode') === '2' ? 'dry' : d.values.get('mode') === '6' ? 'fan' : d.values.get('mode') === '0' ? 'auto' : 'off'})`);
+  console.log(`Mode: ${d.values.get('mode')}`);
   console.log(`Target Temp: ${d.targetTemperature}°C`);
   console.log(`Inside Temp: ${d.insideTemperature}°C`);
   console.log(`Outside Temp: ${d.outsideTemperature}°C`);
-  console.log(`Fan Rate: ${d.values.get('f_rate')} (${d.fanRate.join(', ')})`);
+  console.log(`Fan Rate: ${d.values.get('f_rate')}`);
   console.log(`Fan Direction: ${d.values.get('f_dir')}`);
   console.log(`Advanced Mode: ${d.values.get('adv')}`);
 }
 
-async function prompt(message: string): Promise<boolean> {
-  const readline = await import('readline');
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  return new Promise((resolve) => {
-    rl.question(`${message} (y/n) `, (answer) => {
-      rl.close();
-      resolve(answer.toLowerCase() === 'y' || answer.toLowerCase() === '');
-    });
-  });
-}
-
-async function menu(): Promise<void> {
+async function menu() {
   console.log('\n');
   console.log('========================================');
   console.log('   DAIKIN AIR CONDITIONER CONTROL TEST');
   console.log('========================================');
-  console.log(`Target Device: ${IP}`);
   console.log('');
   console.log('1. View Current Status');
   console.log('2. Basic Control (On/Off, Mode, Temp)');
@@ -69,22 +52,11 @@ async function menu(): Promise<void> {
   console.log('6. Streamer Test');
   console.log('7. Holiday Mode');
   console.log('8. Humidity Control');
-  console.log('9. Restore Original State');
+  console.log('9. Restore Default State');
   console.log('10. Exit');
   console.log('');
 
-  const readline = await import('readline');
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  const choice = await new Promise<string>((resolve) => {
-    rl.question('Select option: ', (ans) => {
-      rl.close();
-      resolve(ans);
-    });
-  });
+  const choice = await promptInput('Select option: ');
 
   console.log('');
 
@@ -114,7 +86,7 @@ async function menu(): Promise<void> {
       await testHumidity();
       break;
     case '9':
-      await restoreOriginalState();
+      await restoreDefaultState();
       break;
     case '10':
       console.log('Exiting...');
@@ -126,12 +98,12 @@ async function menu(): Promise<void> {
   await menu();
 }
 
-async function viewStatus(): Promise<void> {
+async function viewStatus() {
   console.log('=== VIEW STATUS ===');
   await printStatus();
 }
 
-async function testBasicControl(): Promise<void> {
+async function testBasicControl() {
   console.log('=== BASIC CONTROL TEST ===\n');
 
   const d = await getDevice();
@@ -186,7 +158,7 @@ async function testBasicControl(): Promise<void> {
   }
 }
 
-async function testFanRate(): Promise<void> {
+async function testFanRate() {
   console.log('=== FAN RATE TEST ===\n');
 
   const d = await getDevice();
@@ -217,7 +189,7 @@ async function testFanRate(): Promise<void> {
   }
 }
 
-async function testFanDirection(): Promise<void> {
+async function testFanDirection() {
   console.log('=== FAN DIRECTION TEST ===\n');
 
   const d = await getDevice();
@@ -245,7 +217,7 @@ async function testFanDirection(): Promise<void> {
   }
 }
 
-async function testAdvancedModes(): Promise<void> {
+async function testAdvancedModes() {
   console.log('=== ADVANCED MODES TEST ===\n');
 
   const d = await getDevice();
@@ -286,7 +258,7 @@ async function testAdvancedModes(): Promise<void> {
   }
 }
 
-async function testStreamer(): Promise<void> {
+async function testStreamer() {
   console.log('=== STREAMER TEST ===\n');
 
   const d = await getDevice();
@@ -311,7 +283,7 @@ async function testStreamer(): Promise<void> {
   }
 }
 
-async function testHolidayMode(): Promise<void> {
+async function testHolidayMode() {
   console.log('=== HOLIDAY MODE TEST ===\n');
 
   const d = await getDevice();
@@ -343,7 +315,7 @@ async function testHolidayMode(): Promise<void> {
   }
 }
 
-async function testHumidity(): Promise<void> {
+async function testHumidity() {
   console.log('=== HUMIDITY CONTROL TEST ===\n');
 
   const d = await getDevice();
@@ -367,28 +339,26 @@ async function testHumidity(): Promise<void> {
   }
 }
 
-async function restoreOriginalState(): Promise<void> {
-  console.log('=== RESTORE ORIGINAL STATE ===\n');
+async function restoreDefaultState() {
+  console.log('=== RESTORE DEFAULT STATE ===\n');
   console.log('Restoring to:');
-  console.log(`  Mode: ${ORIGINAL_STATE.mode}`);
-  console.log(`  Target Temp: ${ORIGINAL_STATE.stemp}°C`);
-  console.log(`  Fan Rate: ${ORIGINAL_STATE.f_rate}`);
-  console.log(`  Fan Direction: ${ORIGINAL_STATE.f_dir}`);
+  console.log(`  Mode: ${DEFAULT_STATE.mode}`);
+  console.log(`  Target Temp: ${DEFAULT_STATE.stemp}°C`);
+  console.log(`  Fan Rate: ${DEFAULT_STATE.f_rate}`);
+  console.log(`  Fan Direction: ${DEFAULT_STATE.f_dir}`);
 
-  const cont = await prompt('\nRestore original state?');
+  const cont = await prompt('\nRestore default state?');
   if (cont) {
     const d = await getDevice();
     console.log('\nRestoring...');
-    await d.set({
-      mode: ORIGINAL_STATE.mode,
-      stemp: ORIGINAL_STATE.stemp,
-      f_rate: ORIGINAL_STATE.f_rate,
-      f_dir: ORIGINAL_STATE.f_dir,
-    });
+    await d.set(DEFAULT_STATE);
     await sleep(2000);
     await printStatus();
-    console.log('\nOriginal state restored!');
+    console.log('\nDefault state restored!');
   }
 }
 
-menu().catch(console.error);
+menu().catch((error) => {
+  console.error('Error:', error instanceof Error ? error.message : error);
+  process.exit(1);
+});

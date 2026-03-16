@@ -72,6 +72,57 @@ await device.set({ stemp: '22.0' });
 await device.set({ stemp: '22' });
 ```
 
+## Test Scripts
+
+The `scripts/` directory contains utility scripts for testing and controlling your Daikin device.
+
+### Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `device-status.ts` | View current device status |
+| `restore-defaults.ts` | Restore device to default settings |
+| `interactive.ts` | Interactive menu for testing controls |
+
+### Usage
+
+All scripts support CLI arguments or interactive prompts:
+
+```bash
+# Interactive mode (prompts for IP)
+npx tsx scripts/device-status.ts
+
+# With IP address
+npx tsx scripts/device-status.ts --ip 192.168.1.100
+
+# With IP and API key (for BRP072C)
+npx tsx scripts/device-status.ts -i 192.168.1.100 -k YOUR_API_KEY
+
+# With IP and password (for SkyFi)
+npx tsx scripts/device-status.ts -i 192.168.1.100 -p YOUR_PASSWORD
+```
+
+### Interactive Control Menu
+
+```bash
+npx tsx scripts/interactive.ts --ip 192.168.1.100 -k YOUR_API_KEY
+```
+
+This provides a menu to test:
+- View current status
+- Basic control (on/off, mode, temperature)
+- Fan rate test
+- Fan direction test
+- Advanced modes (powerful/econo)
+- Streamer test
+- Holiday mode
+- Humidity control
+- Restore defaults
+
+### Disclaimer
+
+These test scripts have been tested with BRP072C devices. Other device types (BRP069, BRP084, AirBase, SkyFi) should work but are untested due to lack of hardware.
+
 ## License
 
 This project is licensed under the GNU General Public License v3.0 (GPL-3.0).
