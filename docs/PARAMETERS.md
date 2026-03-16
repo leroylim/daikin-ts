@@ -118,6 +118,288 @@ DaikinBRP069.daikinValues('f_rate'); // ['1', '2', '3', '4', '5', 'auto', 'silen
 
 ---
 
+## Complete Translation Reference
+
+This section provides the complete translation maps for all device types.
+
+### Quick Reference
+
+| Device Type | Class | Notes |
+|-------------|-------|-------|
+| BRP069/BRP072C | `DaikinBRP069` | Standard WiFi adapter |
+| BRP084 | `DaikinBRP084` | Firmware 2.8.0+ |
+| AirBase | `DaikinAirBase` | Inherits from BRP069 |
+| SkyFi | `DaikinSkyFi` | Legacy device |
+
+---
+
+### DaikinBRP069 / BRP072C / AirBase
+
+#### Mode (`mode`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `0` | `auto` | Automatic |
+| `1` | `auto-1` | Auto variant 1 |
+| `2` | `dry` | Dehumidify |
+| `3` | `cool` | Cooling |
+| `4` | `hot` | Heating |
+| `6` | `fan` | Fan only |
+| `7` | `auto-7` | Auto variant 7 |
+| `10` | `off` | Off |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `auto` | `0` |
+| `auto-1` | `1` |
+| `dry` | `2` |
+| `cool` | `3` |
+| `heat` / `hot` | `4` |
+| `fan` | `6` |
+| `auto-7` | `7` |
+| `off` | `10` |
+
+#### Fan Rate (`f_rate`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `A` | `auto` | Automatic |
+| `B` | `silence` | Silent/lowest |
+| `3` | `1` | Speed 1 (lowest) |
+| `4` | `2` | Speed 2 |
+| `5` | `3` | Speed 3 |
+| `6` | `4` | Speed 4 |
+| `7` | `5` | Speed 5 (highest) |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `auto` | `A` |
+| `silence` | `B` |
+| `1` | `3` |
+| `2` | `4` |
+| `3` | `5` |
+| `4` | `6` |
+| `5` | `7` |
+
+#### Fan Direction (`f_dir`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `0` | `off` | No swing |
+| `1` | `vertical` | Up/down |
+| `2` | `horizontal` | Left/right |
+| `3` | `3d` | Combined |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `0` |
+| `vertical` | `1` |
+| `horizontal` | `2` |
+| `3d` | `3` |
+
+#### Advanced Mode (`adv`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| (empty) | `off` | No special mode |
+| `2` | `powerful` | Powerful mode |
+| `12` | `econo` | Economy mode |
+| `13` | `streamer` | Streamer only |
+| `2/13` | `powerful streamer` | Powerful + Streamer |
+| `12/13` | `econo streamer` | Econo + Streamer |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `` (empty) |
+| `powerful` | `2` |
+| `econo` | `12` |
+| `streamer` | `13` |
+| `powerful streamer` | `2/13` |
+| `econo streamer` | `12/13` |
+
+#### Holiday Mode (`en_hol`)
+
+| Daikin Code | Human Value |
+|-------------|-------------|
+| `0` | `off` |
+| `1` | `on` |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `0` |
+| `on` | `1` |
+
+#### Special Mode Kind (`spmode_kind`)
+
+| Daikin Code | Human Value |
+|-------------|-------------|
+| `0` | `streamer` |
+| `1` | `powerful` |
+| `2` | `econo` |
+
+#### Special Mode (`spmode`)
+
+| Daikin Code | Human Value |
+|-------------|-------------|
+| `0` | `off` |
+| `1` | `on` |
+
+---
+
+### DaikinBRP084
+
+#### Mode (`mode`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `00` | `off` | Off |
+| `01` | `on` | On |
+| `0300` | `auto` | Automatic |
+| `0200` | `cool` | Cooling |
+| `0100` | `heat` | Heating |
+| `0500` | `dry` | Dehumidify |
+| `0000` | `fan` | Fan only |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `00` |
+| `on` | `01` |
+| `auto` | `0300` |
+| `cool` | `0200` |
+| `heat` | `0100` |
+| `dry` | `0500` |
+| `fan` | `0000` |
+
+#### Fan Rate (`f_rate`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `0A00` | `auto` | Automatic |
+| `0B00` | `quiet` | Quiet |
+| `0300` | `1` | Speed 1 |
+| `0400` | `2` | Speed 2 |
+| `0500` | `3` | Speed 3 |
+| `0600` | `4` | Speed 4 |
+| `0700` | `5` | Speed 5 |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `auto` | `0A00` |
+| `quiet` | `0B00` |
+| `1` | `0300` |
+| `2` | `0400` |
+| `3` | `0500` |
+| `4` | `0600` |
+| `5` | `0700` |
+
+#### Fan Direction (`f_dir`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `off` | `off` | No swing |
+| `vertical` | `vertical` | Up/down |
+| `horizontal` | `horizontal` | Left/right |
+| `both` | `3d` | Combined |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `off` |
+| `vertical` | `vertical` |
+| `horizontal` | `horizontal` |
+| `3d` | `both` |
+
+#### Holiday Mode (`en_hol`)
+
+| Daikin Code | Human Value |
+|-------------|-------------|
+| `0` | `off` |
+| `1` | `on` |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `0` |
+| `on` | `1` |
+
+---
+
+### DaikinSkyFi
+
+#### Mode (`mode`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `0` | `off` | Off |
+| `1` | `auto` | Automatic |
+| `2` | `hot` | Heating |
+| `3` | `auto-3` | Auto variant |
+| `4` | `dry` | Dehumidify |
+| `8` | `cool` | Cooling |
+| `9` | `auto-9` | Auto variant |
+| `16` | `fan` | Fan only |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `off` | `0` |
+| `auto` | `1` |
+| `heat` / `hot` | `2` |
+| `auto-3` | `3` |
+| `dry` | `4` |
+| `cool` | `8` |
+| `auto-9` | `9` |
+| `fan` | `16` |
+
+#### Fan Rate (`f_rate`)
+
+| Daikin Code | Human Value | Description |
+|-------------|-------------|-------------|
+| `1` | `low` | Low |
+| `2` | `medium` | Medium |
+| `3` | `high` | High |
+| `5` | `low/auto` | Low/Auto |
+| `6` | `medium/auto` | Medium/Auto |
+| `7` | `high/auto` | High/Auto |
+
+**Reverse (Human → Daikin):**
+| Human | Daikin |
+|-------|--------|
+| `low` | `1` |
+| `medium` | `2` |
+| `high` | `3` |
+| `low/auto` | `5` |
+| `medium/auto` | `6` |
+| `high/auto` | `7` |
+
+---
+
+## Parameter Display Names (VALUES_TRANSLATION)
+
+This maps internal parameter keys to human-readable display names:
+
+| Parameter | Display Name |
+|-----------|--------------|
+| `otemp` | outside temp |
+| `htemp` | inside temp |
+| `stemp` | target temp |
+| `shum` | target humidity |
+| `hhum` | humidity |
+| `cmpfreq` | compressor frequency |
+| `mode` | mode |
+| `pow` | power |
+| `f_rate` | fan rate |
+| `f_dir` | fan direction |
+
+---
+
 ## Control Parameters
 
 These are the main parameters you can set using `device.set()`:
