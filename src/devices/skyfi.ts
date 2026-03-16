@@ -1,4 +1,4 @@
-import { Appliance } from './appliance.js';
+import { Appliance } from '../appliance.js';
 import type { TranslationMap } from '../types.js';
 
 export class DaikinSkyFi extends Appliance {
@@ -87,13 +87,13 @@ export class DaikinSkyFi extends Appliance {
     for (const [key, value] of Object.entries(settings)) {
       const skyfiKey = DaikinSkyFi.DAIKIN_TO_SKYFI[key];
       if (skyfiKey) {
-        this.values.set(skyfiKey, (this.constructor as typeof Appliance).humanToDaikin(key, value));
+        this.values.set(skyfiKey, Appliance.humanToDaikin(key, value));
       }
     }
 
     if (settings.mode === 'off') {
       this.values.set('opmode', '0');
-      await this.getResource('set.cgi', { p: this.values.get('opmode') });
+      await this.getResource('set.cgi', { p: this.values.get('opmode') || '' });
     } else {
       if (settings.mode) {
         this.values.set('opmode', '1');

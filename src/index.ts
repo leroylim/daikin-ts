@@ -4,7 +4,6 @@ export { getDevices, getName } from './discovery.js';
 export { parseResponse } from './response.js';
 export { ApplianceValues } from './values.js';
 export { HttpClient } from './http.js';
-export { DaikinPowerMixin } from './power.js';
 
 export {
   DaikinBRP069,

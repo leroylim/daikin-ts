@@ -1,4 +1,4 @@
-import { Appliance } from './appliance.js';
+import { Appliance } from '../appliance.js';
 import { DaikinException } from '../exceptions.js';
 import type { TranslationMap } from '../types.js';
 

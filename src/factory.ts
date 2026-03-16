@@ -52,7 +52,7 @@ export async function DaikinFactory(
         obj.baseUrl = `http://${deviceIp}:${devicePort}`;
       }
 
-      await obj.updateStatus(obj.HTTP_RESOURCES.slice(0, 1));
+      await obj.updateStatus(DaikinBRP069.HTTP_RESOURCES.slice(0, 1));
       if (obj.values.size === 0) {
         throw new DaikinException('Empty Values.');
       }

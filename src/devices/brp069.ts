@@ -1,5 +1,5 @@
-import { Appliance } from './appliance.js';
-import type { TranslationMap } from './types.js';
+import { Appliance } from '../appliance.js';
+import type { TranslationMap } from '../types.js';
 
 export class DaikinBRP069 extends Appliance {
   static TRANSLATIONS: TranslationMap = {
@@ -71,7 +71,7 @@ export class DaikinBRP069 extends Appliance {
     filter_sign_info: 'filter dirty',
   };
 
-  static VALUES_SUMMARY = [
+  static VALUES_SUMMARY: string[] = [
     'name',
     'ip',
     'mac',
@@ -88,7 +88,7 @@ export class DaikinBRP069 extends Appliance {
     'adv',
   ];
 
-  static HTTP_RESOURCES = [
+  static HTTP_RESOURCES: string[] = [
     'common/basic_info',
     'aircon/get_sensor_info',
     'aircon/get_model_info',
@@ -98,7 +98,7 @@ export class DaikinBRP069 extends Appliance {
     'aircon/get_year_power',
   ];
 
-  static INFO_RESOURCES = [
+  static INFO_RESOURCES: string[] = [
     'aircon/get_sensor_info',
     'aircon/get_control_info',
   ];
@@ -107,7 +107,6 @@ export class DaikinBRP069 extends Appliance {
 
   constructor(deviceId: string) {
     super(deviceId);
-    (this.constructor as typeof DaikinBRP069).TRANSLATIONS = DaikinBRP069.TRANSLATIONS;
   }
 
   parseResponse(responseBody: string): Record<string, string> {
@@ -151,21 +150,21 @@ export class DaikinBRP069 extends Appliance {
       Object.fromEntries(
         Object.entries(settings).map(([k, v]) => [
           k,
-          (this.constructor as typeof Appliance).humanToDaikin(k, v),
+          Appliance.humanToDaikin(k, v),
         ]),
       ),
     );
 
     if (settings.mode === 'off') {
       this.values.set('pow', '0');
-      this.values.set('mode', currentVal.mode);
+      this.values.set('mode', currentVal.mode || '');
     } else if ('mode' in settings || !settings) {
       this.values.set('pow', '1');
     }
 
     for (const [k, val] of [['stemp', 'dt'], ['shum', 'dh'], ['f_rate', 'dfr']] as const) {
       if (!(k in settings)) {
-        const key = val + this.values.get('mode')!;
+        const key = val + (this.values.get('mode') || '');
         if (key in currentVal) {
           this.values.set(k, currentVal[key]);
         }
@@ -173,14 +172,14 @@ export class DaikinBRP069 extends Appliance {
     }
 
     const params: Record<string, string> = {
-      mode: this.values.get('mode')!,
-      pow: this.values.get('pow')!,
+      mode: this.values.get('mode') || '',
+      pow: this.values.get('pow') || '',
       shum: this.values.get('shum') || '',
       stemp: this.values.get('stemp') || '',
     };
 
     if (this.supportFanRate) {
-      params.f_rate = this.values.get('f_rate')!;
+      params.f_rate = this.values.get('f_rate') || '';
     }
 
     if (this.supportSwingMode) {
@@ -198,7 +197,7 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setHoliday(mode: string): Promise<void> {
-    const value = (this.constructor as typeof DaikinBRP069).humanToDaikin('en_hol', mode);
+    const value = Appliance.humanToDaikin('en_hol', mode);
     if (value === '0' || value === '1') {
       this.values.set('en_hol', value);
       await this.getResource('common/set_holiday', { en_hol: value });
@@ -206,8 +205,8 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setAdvancedMode(mode: string, value: string): Promise<void> {
-    const modeVal = (this.constructor as typeof DaikinBRP069).humanToDaikin('spmode_kind', mode);
-    const valueVal = (this.constructor as typeof DaikinBRP069).humanToDaikin('spmode', value);
+    const modeVal = Appliance.humanToDaikin('spmode_kind', mode);
+    const valueVal = Appliance.humanToDaikin('spmode', value);
     if (valueVal === '0' || valueVal === '1') {
       const response = await this.getResource('aircon/set_special_mode', {
         spmode_kind: modeVal,
@@ -218,7 +217,7 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setStreamer(mode: string): Promise<void> {
-    const value = (this.constructor as typeof DaikinBRP069).humanToDaikin('en_streamer', mode);
+    const value = Appliance.humanToDaikin('en_streamer', mode);
     if (value === '0' || value === '1') {
       const response = await this.getResource('aircon/set_special_mode', {
         en_streamer: value,

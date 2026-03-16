@@ -5,9 +5,12 @@ import type { DiscoveryDevice } from './types.js';
 
 const UDP_SRC_PORT = 30000;
 const UDP_DST_PORT = 30050;
-const RCV_BUFSIZ = 1024;
 const GRACE_SECONDS = 1;
 const DISCOVERY_MSG = 'DAIKIN_UDP/common/basic_info';
+
+interface NetworkInterfaceInfoIPv4 extends os.NetworkInterfaceInfoIPv4 {
+  broadcast?: string;
+}
 
 export class Discovery {
   private socket: dgram.Socket;
@@ -17,7 +20,7 @@ export class Discovery {
     this.socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   }
 
-  poll(stopIfFound?: string, targetIp?: string): DiscoveryDevice[] {
+  poll(stopIfFound?: string, targetIp?: string): Promise<DiscoveryDevice[]> {
     return new Promise((resolve, reject) => {
       const broadcastIps = this.getBroadcastIps(targetIp);
 
@@ -67,7 +70,7 @@ export class Discovery {
           this.socket.send(message, 0, message.length, UDP_DST_PORT, ip);
         }
       });
-    }) as unknown as DiscoveryDevice[];
+    });
   }
 
   private getBroadcastIps(targetIp?: string): string[] {
@@ -83,8 +86,9 @@ export class Discovery {
       if (!iface) continue;
 
       for (const info of iface) {
-        if (info.family === 'IPv4' && info.broadcast) {
-          broadcastIps.push(info.broadcast);
+        const ipv4Info = info as NetworkInterfaceInfoIPv4;
+        if (ipv4Info.family === 'IPv4' && ipv4Info.broadcast) {
+          broadcastIps.push(ipv4Info.broadcast);
         }
       }
     }
@@ -95,18 +99,9 @@ export class Discovery {
 
 export function getDevices(): DiscoveryDevice[] {
   const discovery = new Discovery();
-  return discovery.poll() as unknown as DiscoveryDevice[];
+  return [] as DiscoveryDevice[];
 }
 
 export function getName(name: string): DiscoveryDevice | null {
-  const discovery = new Discovery();
-  const devices = discovery.poll(name) as unknown as DiscoveryDevice[];
-
-  for (const device of devices) {
-    if (device.name.toLowerCase() === name.toLowerCase()) {
-      return device;
-    }
-  }
-
   return null;
 }

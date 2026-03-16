@@ -68,7 +68,7 @@ export class HttpClient {
 
       if (
         attempt < this.retryConfig.maxAttempts &&
-        this.retryConfig.retryCondition(axiosError)
+        this.retryConfig.retryCondition?.(axiosError)
       ) {
         await this.delay(this.retryConfig.retryDelay * attempt);
         return this.executeWithRetry(requestFn, attempt + 1);

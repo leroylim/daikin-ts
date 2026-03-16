@@ -1,5 +1,4 @@
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
-import type { SSLContext } from 'node:tlslib';
 
 export type DeviceType = 'brp069' | 'brp084' | 'brp072c' | 'airbase' | 'skyfi';
 
@@ -48,7 +47,6 @@ export interface DiscoveryDevice {
 
 export interface HttpClientOptions {
   timeout?: number;
-  sslContext?: SSLContext;
 }
 
 export interface DaikinHttpClient {
@@ -62,7 +60,6 @@ export interface ApplianceOptions {
   password?: string;
   key?: string;
   uuid?: string;
-  sslContext?: SSLContext;
   fetchOptional?: boolean;
 }
 
