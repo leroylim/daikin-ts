@@ -124,6 +124,7 @@ daikin-ts/
 ├── vitest.config.ts
 ├── docs/
 │   ├── CONTROL_OPTIONS.md
+│   ├── PARAMETERS.md
 │   └── PROGRESS.md
 ├── src/
 │   ├── index.ts              # Main exports

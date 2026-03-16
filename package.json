@@ -16,10 +16,23 @@
     "daikin",
     "air conditioner",
     "home automation",
-    "iot"
+    "iot",
+    "brp069",
+    "brp072c",
+    "brp084",
+    "airbase",
+    "skyfi"
   ],
-  "author": "",
-  "license": "MIT",
+  "author": "Han Yong Lim",
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leroylim/daikin-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leroylim/daikin-ts/issues"
+  },
+  "homepage": "https://github.com/leroylim/daikin-ts#readme",
   "dependencies": {
     "axios": "^1.6.0"
   },
