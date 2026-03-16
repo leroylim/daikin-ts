@@ -150,7 +150,7 @@ export class DaikinBRP069 extends Appliance {
       Object.fromEntries(
         Object.entries(settings).map(([k, v]) => [
           k,
-          Appliance.humanToDaikin(k, v),
+          (this.constructor as typeof DaikinBRP069).humanToDaikin(k, v),
         ]),
       ),
     );
@@ -197,7 +197,7 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setHoliday(mode: string): Promise<void> {
-    const value = Appliance.humanToDaikin('en_hol', mode);
+    const value = DaikinBRP069.humanToDaikin('en_hol', mode);
     if (value === '0' || value === '1') {
       this.values.set('en_hol', value);
       await this.getResource('common/set_holiday', { en_hol: value });
@@ -205,8 +205,8 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setAdvancedMode(mode: string, value: string): Promise<void> {
-    const modeVal = Appliance.humanToDaikin('spmode_kind', mode);
-    const valueVal = Appliance.humanToDaikin('spmode', value);
+    const modeVal = DaikinBRP069.humanToDaikin('spmode_kind', mode);
+    const valueVal = DaikinBRP069.humanToDaikin('spmode', value);
     if (valueVal === '0' || valueVal === '1') {
       const response = await this.getResource('aircon/set_special_mode', {
         spmode_kind: modeVal,
@@ -217,7 +217,7 @@ export class DaikinBRP069 extends Appliance {
   }
 
   async setStreamer(mode: string): Promise<void> {
-    const value = Appliance.humanToDaikin('en_streamer', mode);
+    const value = DaikinBRP069.humanToDaikin('en_streamer', mode);
     if (value === '0' || value === '1') {
       const response = await this.getResource('aircon/set_special_mode', {
         en_streamer: value,
